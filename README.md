@@ -1,0 +1,85 @@
+# bbldr.log
+
+개인 블로그의 Astro 시작 프로젝트입니다. 사이트 이름과 소개는 임시 초안입니다. 아직 실제 글을 발행하지 않았습니다.
+
+## 1. 설치와 확인
+
+개인 PC에서 Node.js 24 LTS와 npm, Git을 설치합니다. VS Code 터미널 또는 PowerShell에서 이 폴더를 열어 다음을 실행합니다.
+
+```powershell
+node --version
+npm.cmd --version
+git --version
+npm.cmd install
+npm.cmd run dev
+```
+
+터미널이 표시하는 로컬 주소(보통 `http://localhost:4321`)를 브라우저에서 엽니다. `Ctrl+C`로 서버를 종료합니다. `npm.cmd test`와 `npm.cmd run build`로 테스트와 배포 파일 생성을 확인합니다. `npm install`로 만들어지는 `package-lock.json`은 Git에 포함합니다. Windows PowerShell에서 npm.ps1 실행이 제한되는 경우 보안 설정을 변경하지 않고 npm.cmd를 사용합니다.
+
+## 2. 새 GitHub 저장소 만들기
+
+GitHub의 New repository에서 `bbldr7.github.io`라는 공개 저장소를 만듭니다. 사용자 사이트용 이름이므로 주소는 `https://bbldr7.github.io/`가 됩니다. 추가 README/라이선스/gitignore를 선택하지 않고 빈 저장소로 생성합니다. 기존 TagFlow 저장소에는 연결하지 않습니다.
+
+공개 저장소에는 소스뿐 아니라 과거 커밋도 공개됩니다. `draft: true`는 웹사이트에 글이 표시되지 않게 할 뿐, 저장소의 파일을 숨기지 않습니다. 비공개 원고나 사내 자료는 저장소 밖에서 보관하세요. `drafts/` 폴더는 Git이 무시하도록 설정되어 있습니다.
+
+## 3. 로컬 파일과 GitHub 연결하기
+
+공개해도 되는 파일만 남았는지 확인한 다음 실행합니다.
+
+```powershell
+git init -b main
+git status
+git add .
+git diff --cached --stat
+git diff --cached
+git commit -m "Initialize bbldr blog"
+git remote add origin https://github.com/bbldr7/bbldr7.github.io.git
+git remote -v
+git push -u origin main
+```
+
+Git의 이름/이메일 설정 또는 인증이 필요할 수 있습니다. 공개 커밋의 이메일은 GitHub의 비공개 이메일 옵션을 확인하세요.
+
+## 4. Pages 배포
+
+저장소의 Settings → Pages → Build and deployment → Source에서 GitHub Actions를 선택합니다. Actions 탭에서 `Deploy blog to GitHub Pages` 실행 결과를 확인합니다. 첫 푸시가 설정 전이었다면 Run workflow로 다시 실행합니다. 성공하면 Pages에 표시된 주소에서 확인합니다.
+
+## 5. 글 발행하기
+
+`src/content/posts/example.md`를 참고해 공개가 승인된 Markdown 글을 추가합니다. 파일 이름이 주소가 됩니다. `draft: false`이고 발행 시각이 지났을 때만 사이트에 나타납니다. 발행할 때는 `npm.cmd test`와 `npm.cmd run build`를 먼저 실행하고 변경 내용을 검토한 뒤 커밋/푸시합니다.
+
+```yaml
+---
+title: "글 제목"
+description: "한두 문장으로 소개합니다."
+date: 2027-01-03
+publishAt: "2027-01-03T18:15:00+09:00"
+category: "Build Log"
+series: "시리즈 이름"
+seriesOrder: 1
+draft: false
+---
+```
+
+- **즉시 발행:** `draft: false`로 설정하고 오늘 또는 과거의 `date`를 입력합니다. 별도 예약 시각이 필요 없으면 `publishAt`을 생략합니다.
+- **예약 발행:** `publishAt`에 한국 시간(+09:00)을 포함한 미래 시각을 넣고 `draft: false`로 설정합니다. GitHub Actions는 매주 일요일 18:15, 18:45 및 월요일 08:15(한국 시간)에 다시 빌드합니다. 예약 시각이 되더라도 자동 빌드가 완료된 후에 웹에 표시되며 실행은 지연될 수 있습니다. 다른 요일이나 시간에는 워크플로를 수동 실행하거나 스케줄을 조정하세요.
+- **임시 저장:** `draft: true`인 글은 웹사이트에서 보이지 않습니다.
+- **시리즈:** 같은 시리즈 이름과 각 편의 순서를 `series`, `seriesOrder`로 지정합니다. Journal에 발행된 글만 묶어서 표시하고 본문 아래에 시리즈 목차와 이전·다음 편을 표시합니다.
+- **수정일:** `updatedAt`을 지정하면 본문 헤더에 표시됩니다.
+
+실제 비공개 초안, 회사·고객사 정보나 원본 스크린샷은 저장소에 넣지 마세요. `draft: true` 파일도 공개 저장소에서 누구나 읽을 수 있습니다.
+
+## 구조
+
+- `src/pages/`: 홈, 저널, 소개 페이지
+- `src/content/posts/`: 공개 가능한 Markdown 원고
+- `src/styles/global.css`: 공통 디자인
+- `.github/workflows/pages.yml`: GitHub Pages 자동 배포 설정
+
+## 현재 검증 상태
+
+로컬에서 Astro 설치, 개발 서버 실행, 프로덕션 빌드를 확인했습니다. GitHub Pages 배포와 예약 배포 실행은 공개 저장소를 생성하고 Pages를 설정한 후 검증해야 합니다.
+
+### 의존성 보안 업데이트
+
+초기 npm audit에서 SVGO 하위의 css-what 및 domutils 취약점이 보고되었습니다. Astro를 강제 다운그레이드하는 `npm audit fix --force` 대신 `package.json`의 SVGO 범위에 수정 버전을 지정하고 css-select 7로 함께 업데이트했습니다. 2026-12-30에 새 의존성 설치, npm audit 취약점 0건, 테스트 7건 통과, 프로덕션 빌드 성공을 확인했습니다. 이 override는 상위 라이브러리의 공식 의존성이 안전한 버전으로 업데이트되면 재검토합니다.

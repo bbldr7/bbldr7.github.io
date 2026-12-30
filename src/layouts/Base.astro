@@ -1,0 +1,30 @@
+---
+import '../styles/global.css';
+const { title, description = '일과 기술, 문제 해결의 기록.' } = Astro.props;
+const path = Astro.url.pathname;
+const links = [{ url: '/', label: 'Home' }, { url: '/journal/', label: 'Journal' }, { url: '/about/', label: 'About' }];
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f8f7f2" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title ? `${title} — bbldr.log` : 'bbldr.log'}</title>
+  </head>
+  <body>
+    <div class="shell">
+      <a class="skip" href="#content">본문으로 이동</a>
+      <header class="header">
+        <a class="brand" href="/" aria-label="bbldr.log 홈">bbldr<span>.</span>log</a>
+        <nav aria-label="주 메뉴">
+          {links.map(link => <a href={link.url} aria-current={(link.url === '/' ? path === '/' : path.startsWith(link.url)) ? 'page' : undefined}>{link.label}</a>)}
+        </nav>
+      </header>
+      <main id="content"><slot /></main>
+      <footer><span>bbldr.log</span><span>일과 기술을 기록합니다.</span></footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import { render } from 'astro:content';
+import { getPublishedPosts } from '../../lib/posts';
+import { formatDate, publicationDate, seriesNeighbors } from '../../lib/publishing.mjs';
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map(post => ({ params: { id: post.id }, props: { post, seriesNav: seriesNeighbors(post, posts) } }));
+}
+const { post, seriesNav } = Astro.props;
+const { Content } = await render(post);
+---
+<Base title={post.data.title} description={post.data.description}>
+  <article class="post">
+    <a class="back" href="/journal/">← Journal</a>
+    <header class="post-header"><p class="entry-meta">{post.data.series ? `${post.data.series}${post.data.seriesOrder ? ` · ${post.data.seriesOrder}편` : ''}` : post.data.category} · {publicationDate(post.data)}{post.data.updatedAt && ` · 수정 ${formatDate(post.data.updatedAt)}`}</p><h1>{post.data.title}</h1><p class="lead">{post.data.description}</p></header>
+    <div class="prose"><Content /></div>
+    {seriesNav.entries.length > 0 && <section class="series-navigation"><h2>{post.data.series}</h2><ol>{seriesNav.entries.map(entry => <li class:list={[{ 'current-entry': entry.id === post.id }]}>{entry.id === post.id ? <span aria-current="page">{entry.data.title} (현재 글)</span> : <a href={`/journal/${entry.id}/`}>{entry.data.title}</a>}</li>)}</ol><div class="post-nav">{seriesNav.previous ? <a href={`/journal/${seriesNav.previous.id}/`}><span>← 이전 편</span>{seriesNav.previous.data.title}</a> : <span />}{seriesNav.next && <a class="next-post" href={`/journal/${seriesNav.next.id}/`}><span>다음 편 →</span>{seriesNav.next.data.title}</a>}</div></section>}
+  </article>
+</Base>

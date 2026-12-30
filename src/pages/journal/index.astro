@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPublishedPosts } from '../../lib/posts';
+import { groupSeries, publicationDate } from '../../lib/publishing.mjs';
+const posts = await getPublishedPosts();
+const series = groupSeries(posts);
+const standalone = posts.filter(post => !post.data.series);
+---
+<Base title="Journal">
+  <section class="page-intro"><h1>Journal<span class="accent">.</span></h1><p>경험, 실험, 배움의 기록.</p></section>
+  {series.map(group => <section class="series-group"><div class="section-header"><h2>{group.name}</h2><span class="entry-meta">{group.posts.length}편</span></div><div class="entries">{group.posts.map(post => <article class="entry"><div class="entry-meta">{post.data.seriesOrder ? `${post.data.seriesOrder}편 · ` : ''}{publicationDate(post.data)}</div><h3><a href={`/journal/${post.id}/`}>{post.data.title}</a></h3><p>{post.data.description}</p></article>)}</div></section>)}
+  {standalone.length > 0 && <section class="series-group">{series.length > 0 && <div class="section-header"><h2>기타 기록</h2></div>}<div class="entries">{standalone.map(post => <article class="entry"><div class="entry-meta">{post.data.category} · {publicationDate(post.data)}</div><h3><a href={`/journal/${post.id}/`}>{post.data.title}</a></h3><p>{post.data.description}</p></article>)}</div></section>}
+  {posts.length === 0 && <p class="empty">아직 발행된 글이 없습니다.</p>}
+</Base>
