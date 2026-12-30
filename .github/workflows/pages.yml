@@ -9,6 +9,8 @@ on:
     - cron: '45 9 * * 0'
     # Monday 08:15 KST fallback, in case the Sunday runs were delayed.
     - cron: '15 23 * * 0'
+    # Temporary publishing test: December 30 at 18:40 KST. Remove after the test.
+    - cron: '40 9 30 12 *'
   workflow_dispatch:
 
 permissions:
