@@ -10,10 +10,12 @@ on:
     # Monday 08:15 KST fallback, in case the Sunday runs were delayed.
     - cron: '15 8 * * 1'
       timezone: Asia/Seoul
-    # Temporary test: Dec 31 10:15–23:45 KST. Remove after verifying the test.
-    - cron: '15,45 10-23 31 12 *'
-      timezone: Asia/Seoul
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: '예약 발행 확인만 실행 (외부 스케줄러용, 변경 없으면 배포 생략)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -48,6 +50,8 @@ jobs:
       - name: Check whether deployment is needed
         id: check
         run: node scripts/check-deployment.mjs
+        env:
+          BBLDR_CHECK_ONLY: ${{ inputs.check_only }}
       - uses: actions/configure-pages@v5
         if: steps.check.outputs.deploy == 'true'
       - uses: actions/upload-pages-artifact@v3

@@ -3,6 +3,9 @@ dist/
 .astro/
 .env
 .env.*
+.wrangler/
+.dev.vars
+.dev.vars.*
 /drafts/*
 !/drafts/.gitkeep
 *.log

@@ -51,7 +51,12 @@ h1, h2, h3, p { margin: 0; }
 .prose h2 { margin-top: 2em; font-size: 1.6em; line-height: 1.4; }
 .prose h3 { font-size: 1.25em; }
 .prose a { text-decoration: underline; text-underline-offset: 3px; }
-.prose img { max-width: 100%; height: auto; }
+.prose img { display: block; max-width: 100%; height: auto; margin-inline: auto; border-radius: 5px; }
+.prose figure { width: 100%; margin: 1.8em auto; text-align: center; }
+.prose figure.image-large { max-width: 100%; }
+.prose figure.image-medium { max-width: 70%; }
+.prose figure.image-small { max-width: 40%; }
+.prose figcaption { margin-top: .65em; color: var(--muted); font-size: 13px; line-height: 1.6; word-break: keep-all; }
 .prose blockquote { margin-left: 0; padding-left: 16px; border-left: 2px solid var(--accent); color: var(--muted); }
 .prose pre { max-width: 100%; overflow-x: auto; padding: 18px; border-radius: 5px; background: #232823; color: white; }
 .prose table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
@@ -60,3 +65,4 @@ footer { display: flex; justify-content: space-between; gap: 14px; padding: 22px
 .skip { position: absolute; left: 15px; top: -100px; background: white; padding: 10px; z-index: 2; }
 .skip:focus { top: 15px; }
 @media (max-width: 560px) { .shell { padding: 0 23px; } .header { padding: 20px 0; gap: 12px; flex-wrap: wrap; } .brand { font-size: 23px; } nav { gap: 17px; font-size: 13px; } .hero { padding: 72px 0; } .hero h1 { font-size: clamp(45px, 11vw, 65px); } footer { flex-wrap: wrap; } }
+@media (max-width: 560px) { .hero h1 { font-size: clamp(38px, 10.7vw, 62px); } .prose figure.image-medium { max-width: 90%; } .prose figure.image-small { max-width: 65%; } }

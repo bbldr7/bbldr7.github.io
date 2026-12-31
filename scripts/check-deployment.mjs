@@ -8,9 +8,10 @@ export function samePublicationState(built, live) {
     && built.posts.every((id, index) => typeof id === 'string' && id === live.posts[index]));
 }
 
-export async function shouldDeploy({ event, built, fetchLive }) {
-  // Manual and push runs always deploy, including site-design changes.
-  if (event !== 'schedule') return true;
+export async function shouldDeploy({ event, checkOnly = false, built, fetchLive }) {
+  // Push and ordinary manual runs deploy, including site-design changes.
+  // External schedulers use workflow_dispatch with check_only=true.
+  if (event !== 'schedule' && !(event === 'workflow_dispatch' && checkOnly)) return true;
   try {
     return !samePublicationState(built, await fetchLive());
   } catch {
@@ -23,6 +24,7 @@ async function main() {
   const built = JSON.parse(await readFile(new URL('../dist/publication-state.json', import.meta.url), 'utf8'));
   const deploy = await shouldDeploy({
     event: process.env.GITHUB_EVENT_NAME,
+    checkOnly: process.env.BBLDR_CHECK_ONLY === 'true',
     built,
     fetchLive: async () => {
       const url = new URL('https://bbldr7.github.io/publication-state.json');

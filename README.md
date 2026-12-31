@@ -1,6 +1,6 @@
 # bbldr.log
 
-개인 블로그의 Astro 시작 프로젝트입니다. 사이트 이름과 소개는 임시 초안입니다. 아직 실제 글을 발행하지 않았습니다.
+문제를 발견하고, 직접 만들고, 그 과정에서 배운 것들을 기록하는 개인 블로그입니다. Astro와 GitHub Pages를 사용합니다.
 
 ## 1. 설치와 확인
 
@@ -70,13 +70,59 @@ draft: false
 ```
 
 - **즉시 발행:** `draft: false`로 설정하고 오늘 또는 과거의 `date`를 입력합니다. 별도 예약 시각이 필요 없으면 `publishAt`을 생략합니다.
-- **예약 발행:** `publishAt`에 한국 시간(+09:00)을 포함한 미래 시각을 넣고 `draft: false`로 설정합니다. GitHub Actions 스케줄은 `Asia/Seoul`로 지정되어 매주 일요일 18:15부터 23:45까지 30분 간격으로 확인하고 월요일 08:15에 한 번 더 확인합니다. 예약 시각이 지난 뒤 성공한 배포부터 글이 표시됩니다. GitHub 자체의 예약 실행 지연은 발생할 수 있으므로 정확한 분 단위 발행은 보장되지 않습니다. 다른 요일이나 시간에는 워크플로를 수동 실행하거나 스케줄을 조정하세요.
-- **중복 배포 방지:** 예약 실행에서는 현재 공개된 글 목록과 코드 버전을 빌드 결과와 비교해 변경이 있을 때만 배포합니다. 비교 정보를 읽을 수 없으면 발행 누락을 방지하기 위해 배포합니다. 수동 실행과 푸시는 항상 배포합니다.
+- **예약 발행:** `publishAt`에 한국 시간(+09:00)을 포함한 미래 시각을 넣고 `draft: false`로 설정합니다. GitHub Actions에는 `Asia/Seoul`을 지정해 일요일 18:15부터 23:45까지 30분 간격 및 월요일 08:15에 확인합니다. 예약 시각이 지난 뒤 성공한 배포부터 글이 표시됩니다. GitHub 자체의 예약 실행 지연은 발생할 수 있으므로 정확한 분 단위 발행은 보장되지 않습니다. 다른 요일이나 시간에는 워크플로를 수동 실행하거나 스케줄을 조정하세요.
+- **중복 배포 방지:** 예약 실행 및 외부 스케줄러의 `check_only` 실행에서는 현재 공개된 글 목록과 코드 버전을 빌드 결과와 비교해 변경이 있을 때만 배포합니다. 비교 정보를 읽을 수 없으면 발행 누락을 방지하기 위해 배포합니다. 일반적인 수동 실행과 푸시는 항상 배포합니다.
 - **임시 저장:** `draft: true`인 글은 웹사이트에서 보이지 않습니다.
 - **시리즈:** 같은 시리즈 이름과 각 편의 순서를 `series`, `seriesOrder`로 지정합니다. Journal에 발행된 글만 묶어서 표시하고 본문 아래에 시리즈 목차와 이전·다음 편을 표시합니다.
 - **수정일:** `updatedAt`을 지정하면 본문 헤더에 표시됩니다.
 
 실제 비공개 초안, 회사·고객사 정보나 원본 스크린샷은 저장소에 넣지 마세요. `draft: true` 파일도 공개 저장소에서 누구나 읽을 수 있습니다.
+
+### 이미지와 캡션
+
+`drafts/images/tagflow-01/before.png`처럼 원고에 대응하는 이미지 폴더를 만듭니다. `drafts/tagflow-01.md`에서 상대 경로로 삽입합니다.
+
+```markdown
+![기존 업무 화면](./images/tagflow-01/before.png)
+```
+
+이미지는 기본적으로 가운데 정렬되고 본문 너비를 넘지 않습니다. 크기를 고르거나 캡션을 추가하려면 다음처럼 작성합니다. Markdown 이미지 앞뒤의 빈 줄을 유지하세요.
+
+```markdown
+<figure class="image-medium">
+
+![초기 TagFlow 화면](./images/tagflow-01/before.png)
+
+<figcaption>TagFlow 초기 프로토타입</figcaption>
+</figure>
+```
+
+- `image-large`: 본문 너비의 최대 100%
+- `image-medium`: 본문 너비의 최대 70% (작은 화면에서 90%)
+- `image-small`: 본문 너비의 최대 40% (작은 화면에서 65%)
+
+탈고한 원고와 공개 가능한 이미지 폴더를 함께 `src/content/posts/`에 복사하면 동일한 상대 경로를 사용할 수 있습니다.
+
+## 6. 독립적인 백업 예약 실행 (Cloudflare Workers, 연결 선택 사항)
+
+GitHub 자체 예약 실행이 늦어져도 외부 Cron Trigger가 `pages.yml`을 API로 시작할 수 있도록 `scheduler/`를 준비했습니다. Cloudflare에 배포하고 인증 정보를 설정하기 전까지는 외부 백업이 작동하지 않습니다. 개발 PC는 예약 시점에 켜둘 필요가 없습니다.
+
+- GitHub 기본 예약 확인: 일요일 18:15–23:45, 30분 간격 + 월요일 08:15 KST
+- 외부 백업 예약 확인: 일요일 18:20–23:50, 30분 간격 + 월요일 08:20 KST
+- 외부 실행은 `check_only: true`로 발행 여부를 확인하며, 이미 배포된 사이트와 동일하면 건너뜁니다.
+- 외부 서버가 요청해도 실제 빌드와 배포는 GitHub Actions에서 실행되므로 GitHub 실행 큐가 지연되면 여전히 늦어질 수 있습니다.
+
+연결하려면 먼저 새 워크플로를 GitHub에 푸시한 뒤, Cloudflare 계정에 로그인하고 [GitHub fine-grained personal access token](https://github.com/settings/personal-access-tokens/new)을 만듭니다. 토큰은 **bbldr7/bbldr7.github.io 저장소 한 곳에만**, Repository permissions의 **Actions: Read and write** 권한만 허용하고 만료일을 지정합니다. 다른 권한은 추가하지 않습니다. 토큰 값은 채팅, 코드, 터미널 명령의 인수, Git에 붙여넣지 않습니다.
+
+Cloudflare 계정/권한 및 요금제를 확인한 후 블로그 폴더에서 실행합니다. Wrangler 설치 및 로그인에 사용자 확인이 필요할 수 있습니다.
+
+```powershell
+npx.cmd wrangler login
+npx.cmd wrangler deploy --config scheduler/wrangler.jsonc
+npx.cmd wrangler secret put GITHUB_TOKEN --config scheduler/wrangler.jsonc
+```
+
+마지막 명령의 비공개 입력 프롬프트에 토큰을 직접 입력합니다. Worker에는 공개 HTTP 엔드포인트가 없으며 Cron Trigger만 사용합니다. 토큰이 만료되면 최소 권한의 새 토큰으로 Secret을 갱신해야 합니다. 연결 후 Cloudflare의 Cron Trigger 실행 기록 및 GitHub Actions의 `workflow_dispatch` 실행 기록을 확인해야 실제 백업 연결이 검증됩니다.
 
 ## 구조
 
@@ -86,6 +132,7 @@ draft: false
 - `.github/workflows/pages.yml`: GitHub Pages 자동 배포 설정
 - `drafts/`: Git에 포함되지 않는 로컬 원고 (개발 서버 Preview 메뉴에서 확인)
 - `scripts/check-deployment.mjs`: 예약 실행의 중복 배포 확인
+- `scheduler/`: 외부 백업 예약 실행용 Worker 및 설정 (외부 서비스에 배포해야 작동)
 
 ## 현재 검증 상태
 
