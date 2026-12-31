@@ -38,6 +38,7 @@ h1, h2, h3, p { margin: 0; }
 .post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 25px; border-top: 1px solid var(--line); padding-top: 22px; font-weight: 600; }
 .post-nav a span { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
 .post-nav .next-post { text-align: right; }
+.preview-notice { background: #e7ede6; border-left: 3px solid var(--accent); border-radius: 3px; color: var(--muted); padding: 13px 16px; font-size: 14px; margin: 18px 0; }
 .page-intro { padding: 70px 0 38px; }
 .page-intro h1 { font-family: var(--serif); font-size: clamp(50px, 7vw, 88px); font-weight: 400; line-height: 1.1; letter-spacing: -.06em; }
 .page-intro p { color: var(--muted); margin-top: 20px; }

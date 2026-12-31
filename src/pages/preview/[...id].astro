@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostArticle from '../../components/PostArticle.astro';
+import { getCollection, render } from 'astro:content';
+import { isPublished, publicationDate } from '../../lib/publishing.mjs';
+
+export async function getStaticPaths() {
+  // Never generate preview routes in a production build.
+  if (!import.meta.env.DEV) return [];
+  const drafts = (await getCollection('localDrafts')).map(post => ({ post, group: 'drafts' }));
+  const posts = (await getCollection('posts')).map(post => ({ post, group: 'posts' }));
+  const all = [...drafts, ...posts];
+  return [
+    { params: { id: undefined }, props: { items: all } },
+    ...all.map(item => ({ params: { id: `${item.group}/${item.post.id}` }, props: { item } })),
+  ];
+}
+
+const { items, item } = Astro.props;
+const Content = item ? (await render(item.post)).Content : undefined;
+const status = (entry) => entry.group === 'drafts' ? '비공개 로컬 원고' : entry.post.data.draft ? '초안' : isPublished(entry.post.data) ? '발행 가능' : '예약 발행';
+---
+<Base title={item ? `Preview · ${item.post.data.title}` : 'Preview'}>
+  {item ? <PostArticle post={item.post} Content={Content} isPreview /> : <>
+    <section class="page-intro"><h1>Preview<span class="accent">.</span></h1><p>공개하기 전 원고를 실제 블로그 디자인으로 미리 확인합니다.</p></section>
+    <p class="preview-notice">이 메뉴와 글은 로컬 개발 서버에서만 열립니다. GitHub Pages 빌드에는 포함되지 않습니다.</p>
+    {items?.length ? <div class="entries">{items.map(entry => <article class="entry"><div class="entry-meta">{status(entry)} · {publicationDate(entry.post.data)}</div><h2><a href={`/preview/${entry.group}/${entry.post.id}/`}>{entry.post.data.title}</a></h2><p>{entry.post.data.description}</p></article>)}</div> : <p class="empty">drafts 폴더에 Markdown 파일을 추가해 주세요.</p>}
+  </>}
+</Base>

@@ -4,13 +4,15 @@ on:
   push:
     branches: [main]
   schedule:
-    # UTC: Sundays 18:15 and 18:45 Korea Standard Time.
-    - cron: '15 9 * * 0'
-    - cron: '45 9 * * 0'
+    # Sunday 18:15–23:45 KST, every 30 minutes.
+    - cron: '15,45 18-23 * * 0'
+      timezone: Asia/Seoul
     # Monday 08:15 KST fallback, in case the Sunday runs were delayed.
-    - cron: '15 23 * * 0'
-    # Temporary publishing test: December 30 at 18:40 KST. Remove after the test.
-    - cron: '40 9 30 12 *'
+    - cron: '15 8 * * 1'
+      timezone: Asia/Seoul
+    # Temporary test: Dec 31 10:15–23:45 KST. Remove after verifying the test.
+    - cron: '15,45 10-23 31 12 *'
+      timezone: Asia/Seoul
   workflow_dispatch:
 
 permissions:
@@ -20,11 +22,13 @@ permissions:
 
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.check.outputs.deploy }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,9 +39,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - run: npm test
-      - run: npm run build
+      - name: Build with a consistent publication time
+        run: |
+          export BBLDR_BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          npm run build
+        env:
+          TZ: Asia/Seoul
+      - name: Check whether deployment is needed
+        id: check
+        run: node scripts/check-deployment.mjs
       - uses: actions/configure-pages@v5
+        if: steps.check.outputs.deploy == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.check.outputs.deploy == 'true'
         with:
           path: dist
   deploy:
@@ -46,6 +60,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    if: needs.build.outputs.deploy == 'true'
     steps:
       - name: Deploy
         id: deployment

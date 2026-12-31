@@ -3,6 +3,7 @@ import '../styles/global.css';
 const { title, description = '일과 기술, 문제 해결의 기록.' } = Astro.props;
 const path = Astro.url.pathname;
 const links = [{ url: '/', label: 'Home' }, { url: '/journal/', label: 'Journal' }, { url: '/about/', label: 'About' }];
+if (import.meta.env.DEV) links.push({ url: '/preview/', label: 'Preview' });
 ---
 <!doctype html>
 <html lang="ko">
